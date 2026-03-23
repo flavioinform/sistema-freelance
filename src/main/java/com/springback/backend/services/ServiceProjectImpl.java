@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.springback.backend.entitties.ProjectTemp;
+import com.springback.backend.entitties.User;
 import com.springback.backend.repositories.ProjectRepository;
 
 
@@ -21,10 +22,20 @@ public class ServiceProjectImpl implements ServiceProject {
 
     @Transactional(readOnly = true)
     @Override
-    public List<ProjectTemp> findAll() {
+    public List<ProjectTemp> findAll(User user) {
 
+    if(user.isAdmin()){
         return proyectos.findAll();
-        
+    }
+
+    return proyectos.findByUserId(user.getId());
+}
+    // IMPLEMENTACIÓN AGREGADA - FILTRAR PROYECTOS POR USUARIO
+    // Permite que cada usuario solo vea sus propios proyectos
+    @Transactional(readOnly = true)
+    @Override
+    public List<ProjectTemp> findByUserId(Long userId) {
+        return proyectos.findByUserId(userId);
     }
 
     @Transactional
@@ -67,6 +78,7 @@ public class ServiceProjectImpl implements ServiceProject {
             p.setTitle(projects.getTitle());
             p.setDescripcion(projects.getDescripcion());
             p.setStatus(projects.getStatus());
+            p.setPagos(projects.getPagos());
             return Optional.of(proyectos.save(p));
         }
 

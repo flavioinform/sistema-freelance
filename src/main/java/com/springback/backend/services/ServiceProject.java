@@ -4,12 +4,14 @@ import java.util.List;
 import java.util.Optional;
 
 import com.springback.backend.entitties.ProjectTemp;
+import com.springback.backend.entitties.User;
 
 public interface ServiceProject {
 
 
-List<ProjectTemp>findAll();
+List<ProjectTemp>findAll(User user); // MÉTODO MODIFICADO - FILTRAR PROYECTOS POR USUARIO
 
+List<ProjectTemp>findByUserId(Long userId); // MÉTODO AGREGADO - FILTRAR PROYECTOS POR USUARIO
 
  Optional<ProjectTemp>findById(Long id);
     

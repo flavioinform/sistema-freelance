@@ -1,6 +1,7 @@
 package com.springback.backend.services;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.springback.backend.entitties.User;
 
@@ -9,6 +10,8 @@ import com.springback.backend.entitties.User;
 public interface ServiceUser {
 
 List<User>findAll();
+
+Optional<User>findByUsername(String username); // MÉTODO AGREGADO - BUSCAR USUARIO POR USERNAME
 
 User save(User users);
 

@@ -1,12 +1,20 @@
 package com.springback.backend.entitties;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.UserDetails;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -21,7 +29,7 @@ import jakarta.persistence.UniqueConstraint;
 @Table(name="users")
 
 
-public class User {
+public class User implements UserDetails {
 
 
     @Id
@@ -32,39 +40,43 @@ public class User {
 
     private String password ;
 
+    private String email;
+
 //para indicar que no es parte de la tabla de  la DB , sino actua mas como una bandera 
 @Transient
 @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
 private boolean admin;
 
 @JsonIgnoreProperties({"users","handler","hibernateLazyInitializer"})
-@ManyToMany
+@ManyToMany(fetch = FetchType.EAGER)
 @JoinTable(name = "users_roles",joinColumns = @JoinColumn(name="user_id"),inverseJoinColumns = @JoinColumn(name="role_id") ,
    uniqueConstraints = {@UniqueConstraint(columnNames = {"user_id","role_id"} )} )
- private  List<Role>roles;
+ private  Set<Role>roles;
 
     
 
   
 
-    public boolean isAdmin() {
-    return admin;
+
+public boolean isAdmin() {
+    return roles.stream()
+        .anyMatch(role -> role.getName().equals("ROLE_ADMIN"));
 }
 
 public void setAdmin(boolean admin) {
     this.admin = admin;
 }
 
-public List<Role> getRoles() {
+public Set<Role> getRoles() {
     return roles;
 }
 
-public void setRoles(List<Role> roles) {
+public void setRoles(Set<Role> roles) {
     this.roles = roles;
 }
 
     public User() {
-        this.roles=new ArrayList<>();
+        this.roles=new HashSet<>();
     }
 
     public long getId() {
@@ -116,8 +128,41 @@ public void setRoles(List<Role> roles) {
         return true;
     }
 
+    public String getEmail() {
+        return email;
+    }
 
-    
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
+    @Override
+    public Collection<? extends GrantedAuthority> getAuthorities() {
+        List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+        for (Role role : roles) {
+            authorities.add(new SimpleGrantedAuthority(role.getName()));
+        }
+        return authorities;
+    }
 
-}
+    @Override
+    public boolean isAccountNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isAccountNonLocked() {
+        return true;
+    }
+
+    @Override
+    public boolean isCredentialsNonExpired() {
+        return true;
+    }
+
+    @Override
+    public boolean isEnabled() {
+        return true;
+    }
+
+};
